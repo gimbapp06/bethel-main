@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BethelGen Client Portal — Login</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.login-wrap {
+  background: linear-gradient(135deg,#0d1f3c 0%,#1e3560 55%,#162848 100%);
+  min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+}
+.login-card {
+  background:var(--white); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg);
+  width:100%; max-width:440px; padding:36px 36px 28px;
+  box-sizing:border-box; animation:slideUp .4s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.brand-shield{
+  width:72px;height:72px;background:var(--navy);border:3px solid var(--gold);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 12px;font-size:2rem;
+}
+.login-logo{text-align:center;margin-bottom:22px;}
+.login-logo h1{font-size:1.2rem;margin-top:8px;}
+.login-logo p{font-size:.8rem;color:var(--gray-500);margin-top:2px;}
+.login-tabs{display:flex;border-bottom:2px solid var(--gray-100);margin-bottom:20px;}
+.login-tab{
+  flex:1;padding:10px;text-align:center;font-weight:600;font-size:.88rem;
+  cursor:pointer;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;
+  background:none;color:var(--gray-500);transition:all .2s;font-family:'Source Sans 3',sans-serif;
+}
+.login-tab.active{color:var(--navy);border-bottom-color:var(--gold);}
+
+/* Single-column register form — fixes the overflow */
+.reg-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;width:100%;}
+.reg-field label{font-size:.82rem;font-weight:600;color:var(--navy);}
+.reg-field input{
+  width:100%;padding:9px 12px;border:1px solid var(--gray-300);border-radius:var(--radius);
+  font-size:.88rem;font-family:'Source Sans 3',sans-serif;box-sizing:border-box;
+  transition:border-color .2s,box-shadow .2s;
+}
+.reg-field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.15);}
+.hint{font-size:.74rem;color:var(--gray-500);font-weight:400;}
+
+/* Login form inputs */
+.login-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.login-field label{font-size:.82rem;font-weight:600;color:var(--navy);}
+.login-field input{
+  width:100%;padding:9px 12px;border:1px solid var(--gray-300);border-radius:var(--radius);
+  font-size:.88rem;font-family:'Source Sans 3',sans-serif;box-sizing:border-box;
+  transition:border-color .2s,box-shadow .2s;
+}
+.login-field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.15);}
+
+.demo-creds{background:var(--off-white);border-radius:var(--radius);padding:10px 14px;margin-top:16px;}
+.demo-creds p{font-size:.75rem;color:var(--gray-700);margin-bottom:4px;font-weight:600;}
+.demo-creds code{font-size:.76rem;color:var(--navy);display:block;margin-bottom:2px;}
+</style>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+
+    <div class="login-logo">
+      <div class="brand-shield">🛡️</div>
+      <h1>Bethel General Insurance</h1>
+      <h1>and Surety Corporation</h1>
+      <p>Legazpi Branch Portal</p>
+    </div>
+
+    <div class="login-tabs">
+      <button class="login-tab active" data-form="login"    onclick="switchTab('login',this)">Sign In</button>
+      <button class="login-tab"        data-form="register" onclick="switchTab('register',this)">Register</button>
+    </div>
+
+    <div id="alertBox"></div>
+
+    <!-- ── LOGIN ── -->
+    <div id="loginForm">
+      <div class="login-field">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="your@email.com" autocomplete="email">
+      </div>
+      <div class="login-field" style="margin-bottom:16px">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary w-100" onclick="doLogin()" style="justify-content:center">Sign In</button>
+      <div class="demo-creds">
+        <p>Demo Credentials</p>
+        <code>Admin:  admin@bethelgen.com / Admin@123</code>
+        <code>Client: maria@email.com / Client@123</code>
+        <code>Client: juan@email.com  / Client@123</code>
+      </div>
+    </div>
+
+    <!-- ── REGISTER ── -->
+    <div id="registerForm" style="display:none">
+      <div class="reg-field">
+        <label>Full Name *</label>
+        <input type="text" id="regName" placeholder="e.g. Juan dela Cruz">
+      </div>
+      <div class="reg-field">
+        <label>Email Address *</label>
+        <input type="email" id="regEmail" placeholder="your@email.com">
+      </div>
+      <div class="reg-field">
+        <label>Password * <span class="hint">(min 8 chars, 1 uppercase, 1 number)</span></label>
+        <input type="password" id="regPass" placeholder="••••••••">
+      </div>
+      <div class="reg-field">
+        <label>Phone</label>
+        <input type="text" id="regPhone" placeholder="09XX-XXX-XXXX">
+      </div>
+      <div class="reg-field">
+        <label>Address</label>
+        <input type="text" id="regAddress" placeholder="City/Municipality, Province">
+      </div>
+      <button class="btn btn-primary w-100" onclick="doRegister()" style="margin-top:4px;justify-content:center">Create Account</button>
+      <p class="text-muted" style="text-align:center;margin-top:10px">
+        Already have an account? <a href="#" onclick="switchTab('login',document.querySelector('[data-form=login]'))">Sign In</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script>
+const existing = getSession();
+if (existing) window.location.href = existing.role==='admin' ? 'admin.html' : 'portal.html';
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.login-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  $('loginForm').style.display    = tab==='login'    ? '' : 'none';
+  $('registerForm').style.display = tab==='register' ? '' : 'none';
+  $('alertBox').innerHTML = '';
+}
+
+async function doLogin() {
+  const email    = $('loginEmail').value.trim();
+  const password = $('loginPass').value;
+  if (!email||!password){ showAlert('alertBox','error','Please fill in all fields.'); return; }
+  const res = await api('login',{email,password});
+  if (res.success){
+    setSession(res.user);
+    showAlert('alertBox','success','Login successful! Redirecting...');
+    setTimeout(()=>{ window.location.href = res.user.role==='admin' ? 'admin.html' : 'portal.html'; },700);
+  } else {
+    showAlert('alertBox','error', res.error||'Login failed.');
+  }
+}
+
+async function doRegister() {
+  const name    = $('regName').value.trim();
+  const email   = $('regEmail').value.trim();
+  const password= $('regPass').value;
+  const phone   = $('regPhone').value.trim();
+  const address = $('regAddress').value.trim();
+  const res = await api('register',{name,email,password,phone,address});
+  if (res.success){
+    showAlert('alertBox','success', res.message+' Switching to login...');
+    setTimeout(()=>switchTab('login',document.querySelector('[data-form=login]')),1500);
+  } else {
+    showAlert('alertBox','error', res.error||'Registration failed.');
+  }
+}
+
+document.addEventListener('keydown', e=>{
+  if (e.key==='Enter'){
+    if ($('loginForm').style.display!=='none') doLogin();
+    else doRegister();
+  }
+});
+</script>
+</body>
+</html>

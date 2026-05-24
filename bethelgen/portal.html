@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BethelGen — Client Portal</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<nav class="topbar">
+  <div class="topbar-brand">
+    <span style="font-size:1.8rem">🛡️</span>
+    <div class="brand-text">
+      <h1>Bethel General Insurance</h1>
+      <span>Client Portal — Legazpi Branch</span>
+    </div>
+  </div>
+  <div class="topbar-nav">
+    <a href="#dashboard" class="active" onclick="showPage('dashboard',this)">Dashboard</a>
+    <a href="#policies"  onclick="showPage('policies',this)">Policies</a>
+    <a href="#claims"    onclick="showPage('claims',this)">Claims</a>
+    <a href="#documents" onclick="showPage('documents',this)">Documents</a>
+    <a href="#messages"  onclick="showPage('messages',this)">Messages</a>
+  </div>
+  <div class="topbar-user" style="position:relative">
+    <div class="notif-bell" id="notifBell">🔔 <span class="notif-count" id="notifCount">0</span></div>
+    <div class="notif-dropdown" id="notifDrop">
+      <div style="padding:10px 16px;font-weight:700;font-size:.82rem;border-bottom:1px solid var(--gray-100)">Notifications</div>
+      <div id="notifList"></div>
+      <div style="padding:8px 16px;text-align:center"><a href="#" onclick="markAllRead()" style="font-size:.78rem">Mark all read</a></div>
+    </div>
+    <span id="userNameDisplay">Client</span>
+    <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">My Account</div>
+    <a href="#" onclick="showPage('dashboard')" class="active" id="sb-dashboard"><span class="icon">🏠</span> Dashboard</a>
+    <a href="#" onclick="showPage('policies')"  id="sb-policies"><span class="icon">📋</span> My Policies</a>
+    <a href="#" onclick="showPage('claims')"    id="sb-claims"><span class="icon">📁</span> Claims</a>
+    <a href="#" onclick="showPage('fileclaim')" id="sb-fileclaim"><span class="icon">➕</span> File a Claim</a>
+    <div class="sidebar-section">Services</div>
+    <a href="#" onclick="showPage('documents')" id="sb-documents"><span class="icon">📎</span> Documents</a>
+    <a href="#" onclick="showPage('messages')"  id="sb-messages"><span class="icon">💬</span> Inquiries</a>
+    <div class="sidebar-section">Account</div>
+    <a href="#" onclick="showPage('profile')"   id="sb-profile"><span class="icon">👤</span> My Profile</a>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <div id="pg-dashboard" class="page">
+      <div class="page-header">
+        <h2 id="welcomeMsg">Welcome back!</h2>
+        <p>Here's an overview of your insurance account.</p>
+      </div>
+      <div class="stat-grid" id="dashStats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="card-header"><h3>Recent Policies</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>Policy No.</th><th>Type</th><th>Status</th><th>Expiry</th></tr></thead>
+          <tbody id="dashPolicies"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Recent Claims</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>Claim No.</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="dashClaims"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POLICIES -->
+    <div id="pg-policies" class="page" style="display:none">
+      <div class="page-header flex-between">
+        <div><h2>My Policies</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="search-bar">
+          <input type="text" id="polSearch" placeholder="Search policy no., coverage..." oninput="loadPolicies()">
+          <select id="polTypeFilter" onchange="loadPolicies()">
+            <option value="">All Types</option>
+            <option>Motor Car</option><option>Fire Insurance</option>
+            <option>Marine Insurance</option><option>Engineering Insurance</option>
+            <option>Casualty Insurance</option><option>Surety Bond</option>
+          </select>
+          <select id="polStatusFilter" onchange="loadPolicies()">
+            <option value="">All Status</option>
+            <option>Active</option><option>Expired</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Policy No.</th><th>Type</th><th>Coverage</th><th>Premium</th><th>Effectivity</th><th>Expiry</th><th>Status</th></tr></thead>
+          <tbody id="policyTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLAIMS LIST -->
+    <div id="pg-claims" class="page" style="display:none">
+      <div class="page-header flex-between">
+        <div><h2>My Claims</h2>
+        </div>
+        <button class="btn btn-gold" onclick="showPage('fileclaim')">➕ File New Claim</button>
+      </div>
+      <div class="card">
+        <div class="search-bar">
+          <select id="claimStatusFilter" onchange="loadClaims()">
+            <option value="">All Status</option>
+            <option>Filed</option><option>Pending</option><option>Approved</option><option>Denied</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Claim No.</th><th>Policy</th><th>Type</th><th>Incident Date</th><th>Amount</th><th>Status</th><th>Filed</th></tr></thead>
+          <tbody id="claimTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILE CLAIM -->
+    <div id="pg-fileclaim" class="page" style="display:none">
+      <div class="page-header"><h2>File a Claim</h2><p>Submit a new insurance claim for review.</p></div>
+      <div class="card" style="max-width:600px">
+        <div id="claimAlert"></div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Select Policy *</label>
+            <select id="claimPolicy"><option value="">-- Select a policy --</option></select>
+          </div>
+          <div class="form-group">
+            <label>Incident Date *</label>
+            <input type="date" id="claimDate" max="">
+          </div>
+          <div class="form-group">
+            <label>Estimated Claim Amount (₱) *</label>
+            <input type="number" id="claimAmount" placeholder="0.00" min="1">
+          </div>
+          <div class="form-group full">
+            <label>Incident Description *</label>
+            <textarea id="claimDesc" placeholder="Describe the incident in detail (minimum 10 characters)..."></textarea>
+          </div>
+        </div>
+        <div class="alert alert-info" style="margin-top:12px">
+          ℹ️ After filing, upload supporting documents in the Documents section.
+        </div>
+        <div class="btn-group" style="margin-top:16px">
+          <button class="btn btn-primary" onclick="doFileClaim()">Submit Claim</button>
+          <button class="btn btn-outline" onclick="showPage('claims')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div id="pg-documents" class="page" style="display:none">
+      <div class="page-header"><h2>Document Upload</h2><p>Upload supporting documents for your claims.</p></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="card-header"><h3>Upload Document</h3></div>
+          <div id="docAlert"></div>
+          <div class="form-group" style="margin-bottom:12px">
+            <label>Associated Claim (optional)</label>
+            <select id="docClaimSelect"><option value="">-- Standalone document --</option></select>
+          </div>
+          <div class="upload-zone" id="uploadZone" onclick="$('fileInput').click()">
+            <div class="upload-icon">📂</div>
+            <div><strong>Click or drag & drop files here</strong></div>
+            <div class="text-muted" style="margin-top:4px">PDF, JPG, PNG — max 5MB each</div>
+          </div>
+          <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png" multiple style="display:none">
+          <div class="uploaded-files" id="uploadedList"></div>
+          <button class="btn btn-primary" onclick="doUploadDocs()" style="margin-top:14px">Submit Documents</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Uploaded Documents</h3></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Filename</th><th>Size</th><th>Uploaded</th></tr></thead>
+            <tbody id="docTable"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div id="pg-messages" class="page" style="display:none">
+      <div class="page-header"><h2>Inquiries & Messages</h2>
+      </div>
+      <div class="card" style="max-width:680px">
+        <div class="card-header">
+          <h3>Chat with Branch Staff</h3>
+          <span class="badge badge-active" style="font-size:.7rem">● Online</span>
+        </div>
+        <div class="message-thread" id="messageThread"></div>
+        <hr class="divider">
+        <div style="display:flex;gap:8px">
+          <input type="text" id="msgInput" placeholder="Type your message..." style="flex:1" onkeydown="if(event.key==='Enter')sendMsg()">
+          <button class="btn btn-primary" onclick="sendMsg()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="pg-profile" class="page" style="display:none">
+      <div class="page-header"><h2>My Profile</h2><p>View and manage your account information.</p></div>
+      <div class="card" style="max-width:500px">
+        <div id="profileAlert"></div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Full Name</label>
+            <input type="text" id="profName" readonly style="background:var(--off-white)">
+          </div>
+          <div class="form-group full">
+            <label>Email Address</label>
+            <input type="email" id="profEmail" readonly style="background:var(--off-white)">
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="profPhone">
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <input type="text" id="profRole" readonly style="background:var(--off-white)">
+          </div>
+        </div>
+        <div class="btn-group" style="margin-top:14px">
+          <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script>
+let user = null;
+
+// Auth check
+window.onload = () => {
+  user = requireAuth('client');
+  if (!user) return;
+  $('userNameDisplay').textContent = user.name;
+  $('welcomeMsg').textContent = 'Welcome back, ' + user.name.split(' ')[0] + '!';
+  $('claimDate').max = today();
+  loadDashboard();
+  loadNotifications();
+  initNotifBell();
+  initUploadZone('uploadZone','fileInput','uploadedList');
+};
+
+// ── Page navigation ─────────────────────────────────────────
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  const pg = $('pg-'+name);
+  if (pg) pg.style.display='';
+  document.querySelectorAll('.topbar-nav a, .sidebar a').forEach(a=>a.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const sb = $('sb-'+name); if(sb) sb.classList.add('active');
+  // Load data for page
+  if (name==='policies')  loadPolicies();
+  if (name==='claims')    loadClaims();
+  if (name==='fileclaim') loadPoliciesForClaim();
+  if (name==='documents') { loadDocClaims(); loadDocs(); }
+  if (name==='messages')  loadMessages();
+  if (name==='profile')   loadProfile();
+}
+
+// ── Dashboard ───────────────────────────────────────────────
+async function loadDashboard() {
+  const [polRes, clRes] = await Promise.all([
+    api('get_policies',{client_id:user.id}),
+    api('get_claims',{client_id:user.id})
+  ]);
+  const policies = polRes.data || [];
+  const claims   = clRes.data  || [];
+  const active   = policies.filter(p=>p.status==='Active').length;
+  const pending  = claims.filter(c=>c.status==='Pending'||c.status==='Filed').length;
+  const approved = claims.filter(c=>c.status==='Approved').length;
+  const totalPayout = claims.filter(c=>c.status==='Approved').reduce((s,c)=>s+(+c.amount),0);
+
+  $('dashStats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon navy">📋</div><div class="stat-info"><label>Active Policies</label><h3>${active}</h3><span>of ${policies.length} total</span></div></div>
+    <div class="stat-card"><div class="stat-icon gold">📁</div><div class="stat-info"><label>Total Claims</label><h3>${claims.length}</h3><span>${pending} pending</span></div></div>
+    <div class="stat-card"><div class="stat-icon green">✔</div><div class="stat-info"><label>Approved Claims</label><h3>${approved}</h3></div></div>
+    <div class="stat-card"><div class="stat-icon red">💰</div><div class="stat-info"><label>Total Payout</label><h3>₱${totalPayout.toLocaleString()}</h3></div></div>
+  `;
+
+  $('dashPolicies').innerHTML = policies.slice(0,4).map(p=>`
+    <tr><td>${p.policy_no}</td><td>${p.type}</td>
+    <td><span class="badge badge-${p.status.toLowerCase()}">${p.status}</span></td>
+    <td>${fmtDate(p.expiry)}</td></tr>
+  `).join('') || '<tr><td colspan="4" class="text-muted" style="padding:14px;text-align:center">No policies found.</td></tr>';
+
+  $('dashClaims').innerHTML = claims.slice(0,4).map(c=>`
+    <tr><td>${c.claim_no}</td><td>₱${(+c.amount).toLocaleString()}</td>
+    <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td></tr>
+  `).join('') || '<tr><td colspan="3" class="text-muted" style="padding:14px;text-align:center">No claims filed.</td></tr>';
+}
+
+// ── Policies ────────────────────────────────────────────────
+async function loadPolicies() {
+  const res = await api('get_policies',{
+    client_id:user.id,
+    search: $('polSearch')?.value||'',
+    type:   $('polTypeFilter')?.value||'',
+    status: $('polStatusFilter')?.value||''
+  });
+  const typeColors = {'Motor Car':'motor','Fire Insurance':'fire','Marine Insurance':'marine','Casualty Insurance':'casualty','Surety Bond':'surety','Engineering Insurance':'navy'};
+  $('policyTable').innerHTML = (res.data||[]).map(p=>`
+    <tr>
+      <td><strong>${p.policy_no}</strong></td>
+      <td><span class="badge badge-${typeColors[p.type]||'navy'}">${p.type}</span></td>
+      <td>${p.coverage||'—'}</td>
+      <td>₱${(+p.premium).toLocaleString()}</td>
+      <td>${fmtDate(p.effectivity)}</td>
+      <td>${fmtDate(p.expiry)}</td>
+      <td><span class="badge badge-${p.status.toLowerCase()}">${p.status}</span></td>
+    </tr>
+  `).join('') || '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--gray-500)">No policies found.</td></tr>';
+}
+
+// ── Claims ──────────────────────────────────────────────────
+async function loadClaims() {
+  const res = await api('get_claims',{client_id:user.id, status:$('claimStatusFilter')?.value||''});
+  $('claimTable').innerHTML = (res.data||[]).map(c=>`
+    <tr>
+      <td><strong>${c.claim_no}</strong></td>
+      <td>${c.policy_no}</td>
+      <td>${c.policy_type}</td>
+      <td>${fmtDate(c.incident_date)}</td>
+      <td>₱${(+c.amount).toLocaleString()}</td>
+      <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+      <td>${fmtDate(c.filed_at)}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--gray-500)">No claims found.</td></tr>';
+}
+
+async function loadPoliciesForClaim() {
+  const res = await api('get_policies',{client_id:user.id, status:'Active'});
+  const sel = $('claimPolicy');
+  sel.innerHTML = '<option value="">-- Select a policy --</option>' +
+    (res.data||[]).map(p=>`<option value="${p.id}">${p.policy_no} — ${p.type}</option>`).join('');
+}
+
+async function doFileClaim() {
+  const res = await api('file_claim',{
+    client_id:user.id,
+    policy_id: +$('claimPolicy').value,
+    incident_date: $('claimDate').value,
+    description: $('claimDesc').value,
+    amount: +$('claimAmount').value
+  });
+  showAlert('claimAlert', res.success?'success':'error', res.message||res.error);
+  if (res.success) {
+    $('claimPolicy').value=''; $('claimDate').value=''; $('claimDesc').value=''; $('claimAmount').value='';
+    loadNotifications();
+    setTimeout(()=>showPage('claims'),1500);
+  }
+}
+
+// ── Documents ───────────────────────────────────────────────
+async function loadDocClaims() {
+  const res = await api('get_claims',{client_id:user.id});
+  const sel = $('docClaimSelect');
+  sel.innerHTML = '<option value="">-- Standalone document --</option>' +
+    (res.data||[]).map(c=>`<option value="${c.id}">${c.claim_no}</option>`).join('');
+}
+async function loadDocs() {
+  const res = await api('get_documents',{client_id:user.id});
+  $('docTable').innerHTML = (res.data||[]).map(d=>`
+    <tr><td>📄 ${d.filename}</td><td>${((+d.filesize)/1024).toFixed(1)} KB</td><td>${fmtDate(d.uploaded_at)}</td></tr>
+  `).join('') || '<tr><td colspan="3" style="text-align:center;padding:14px;color:var(--gray-500)">No documents uploaded.</td></tr>';
+}
+async function doUploadDocs() {
+  const input = $('fileInput');
+  const claimId = +$('docClaimSelect').value||0;
+  const files = Array.from(input.files);
+  if (!files.length) { showAlert('docAlert','warn','Please select files to upload.'); return; }
+  for (const f of files) {
+    await api('upload_document',{client_id:user.id,claim_id:claimId,filename:f.name,filetype:f.type,filesize:f.size});
+  }
+  showAlert('docAlert','success',`${files.length} document(s) uploaded successfully.`);
+  $('uploadedList').innerHTML='';
+  loadDocs();
+}
+
+// ── Messages ────────────────────────────────────────────────
+async function loadMessages() {
+  const res = await api('get_messages',{client_id:user.id});
+  const thread = $('messageThread');
+  thread.innerHTML = (res.data||[]).map(m=>`
+    <div style="display:flex;flex-direction:column;align-items:${m.sender_role==='client'?'flex-end':'flex-start'}">
+      <div class="msg msg-${m.sender_role}">${m.message}</div>
+      <div class="msg-meta">${m.sender_name} · ${fmtDate(m.sent_at)}</div>
+    </div>
+  `).join('') || '<div style="text-align:center;color:var(--gray-500);padding:20px">No messages yet. Start a conversation!</div>';
+  thread.scrollTop = thread.scrollHeight;
+}
+
+async function sendMsg() {
+  const msg = $('msgInput').value.trim();
+  if (!msg) return;
+  const res = await api('send_message',{client_id:user.id,sender_role:'client',sender_name:user.name,message:msg});
+  if (res.success) { $('msgInput').value=''; loadMessages(); }
+  else showAlert('alertBox','error',res.error);
+}
+
+// ── Profile ─────────────────────────────────────────────────
+function loadProfile() {
+  $('profName').value  = user.name;
+  $('profEmail').value = user.email;
+  $('profPhone').value = user.phone||'';
+  $('profRole').value  = 'Client';
+}
+async function saveProfile() {
+  const res = await api('update_user_status',{id:user.id,name:$('profName').value,phone:$('profPhone').value});
+  showAlert('profileAlert',res.success?'success':'error',res.message||res.error);
+  if(res.success){ user.name=$('profName').value; setSession(user); }
+}
+
+// ── Notifications ────────────────────────────────────────────
+async function loadNotifications() {
+  const res = await api('get_notifications',{client_id:user.id});
+  $('notifCount').textContent = res.unread_count||0;
+  $('notifList').innerHTML = (res.data||[]).slice(0,5).map(n=>`
+    <div class="notif-item" style="opacity:${n.is_read?'.6':'1'}">
+      <strong>${n.title}</strong>
+      <span>${n.body}</span>
+    </div>
+  `).join('');
+}
+async function markAllRead() {
+  await api('mark_notif_read',{client_id:user.id});
+  loadNotifications();
+}
+
+async function doLogout() {
+  await api('logout');
+  clearSession();
+  window.location.href='index.html';
+}
+</script>
+</body>
+</html>
